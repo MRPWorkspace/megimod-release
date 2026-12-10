@@ -2,10 +2,11 @@
 
 Public release distribution repository for **MegiMod** (Fabric 1.20.1), consumed automatically by **MegiClient**.
 
-## Launcher Manifest Endpoint
+## Launcher Endpoints
 
 ```text
-https://github.com/square3ang/megimod-release/releases/latest/download/manifest.json
+https://github.com/MRPWorkspace/megimod-release/releases/latest/download/manifest.json
+https://github.com/MRPWorkspace/megimod-release/releases/latest/download/LICENSE.md
 ```
 
 ### `manifest.json` Schema (v1)
@@ -17,6 +18,7 @@ https://github.com/square3ang/megimod-release/releases/latest/download/manifest.
   "minecraft_version": "1.20.1",
   "loader": "fabric",
   "min_loader_version": "0.14.23",
+  "license_url": "https://github.com/MRPWorkspace/megimod-release/releases/latest/download/LICENSE.md",
   "mods": [
     {
       "id": "megimod",
@@ -24,7 +26,7 @@ https://github.com/square3ang/megimod-release/releases/latest/download/manifest.
       "filename": "MegiMod-1.1.0.jar",
       "sha256": "<64-hex>",
       "size": 6396235,
-      "url": "https://github.com/square3ang/megimod-release/releases/download/v1.1.0/MegiMod-1.1.0.jar",
+      "url": "https://github.com/MRPWorkspace/megimod-release/releases/download/v1.1.0/MegiMod-1.1.0.jar",
       "required": true,
       "replaces_patterns": ["MegiMod-*.jar", "megimod-*.jar"]
     }
