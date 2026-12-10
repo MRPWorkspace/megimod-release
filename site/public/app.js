@@ -23,6 +23,7 @@ const state = {
   pendingDeps: [],
   activeTab: "modrinth",
   packFilter: "",
+  auth: { authenticated: false, oauth_configured: false, login: null, avatar_url: null, can_push: false },
 };
 
 const els = {
@@ -63,6 +64,13 @@ const els = {
   commitRemember: document.getElementById("commit-remember"),
   commitError: document.getElementById("commit-error"),
   btnConfirmCommit: document.getElementById("btn-confirm-commit"),
+  authSlot: document.getElementById("auth-slot"),
+  commitOauthConnected: document.getElementById("commit-oauth-connected"),
+  commitOauthDisconnected: document.getElementById("commit-oauth-disconnected"),
+  commitOauthUser: document.getElementById("commit-oauth-user"),
+  commitOauthHint: document.getElementById("commit-oauth-hint"),
+  btnModalGhLogin: document.getElementById("btn-modal-gh-login"),
+  commitPatDetails: document.getElementById("commit-pat-details"),
   toastRegion: document.getElementById("toast-region"),
   srLive: document.getElementById("sr-live"),
 };
@@ -1045,27 +1053,137 @@ els.importForm.addEventListener("submit", (e) => {
   }
 });
 
-els.btnOpenCommit.addEventListener("click", () => {
+async function loadAuthSession() {
+  try {
+    const resp = await fetch("/api/auth/me", { credentials: "same-origin" });
+    if (resp.ok) {
+      state.auth = await resp.json();
+    }
+  } catch {
+    state.auth = { authenticated: false, oauth_configured: false, login: null, avatar_url: null, can_push: false };
+  }
+  renderAuthSlot();
+
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("auth") === "ok" && state.auth.authenticated) {
+    showToast(`GitHub 계정 @${state.auth.login} 로그인 완료.`);
+    url.searchParams.delete("auth");
+    history.replaceState(null, "", url.pathname);
+  } else if (url.searchParams.has("auth_error")) {
+    const code = url.searchParams.get("auth_error");
+    showToast(`GitHub 로그인 실패: ${code}`);
+    url.searchParams.delete("auth_error");
+    history.replaceState(null, "", url.pathname);
+  }
+}
+
+function renderAuthSlot() {
+  if (state.auth.authenticated) {
+    const wrap = document.createElement("span");
+    wrap.className = "auth-user";
+    const avatarUrl = safeHttpsUrl(state.auth.avatar_url);
+    if (avatarUrl) {
+      const img = document.createElement("img");
+      img.className = "auth-avatar";
+      img.src = avatarUrl;
+      img.alt = "";
+      wrap.append(img);
+    }
+    const name = document.createElement("span");
+    name.textContent = `@${state.auth.login}`;
+    wrap.append(name);
+
+    const logoutBtn = document.createElement("button");
+    logoutBtn.type = "button";
+    logoutBtn.className = "btn btn-ghost btn-sm";
+    logoutBtn.textContent = "로그아웃";
+    logoutBtn.addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      state.auth = { ...state.auth, authenticated: false, login: null, avatar_url: null, can_push: false };
+      renderAuthSlot();
+      showToast("GitHub 로그아웃됨.");
+    });
+    els.authSlot.replaceChildren(wrap, logoutBtn);
+  } else {
+    const loginLink = document.createElement("a");
+    loginLink.className = "btn btn-secondary";
+    loginLink.href = "/api/auth/login";
+    loginLink.textContent = "GitHub 로그인";
+    if (!state.auth.oauth_configured) {
+      loginLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        openCommitModal();
+      });
+    }
+    els.authSlot.replaceChildren(loginLink);
+  }
+}
+
+function openCommitModal() {
   const saved = sessionStorage.getItem("megi_gh_token");
   if (saved) {
     els.commitToken.value = saved;
     els.commitRemember.checked = true;
   }
   els.commitError.hidden = true;
+
+  if (state.auth.authenticated) {
+    els.commitOauthConnected.hidden = false;
+    els.commitOauthDisconnected.hidden = true;
+    els.commitPatDetails.open = false;
+    els.commitOauthUser.textContent = state.auth.can_push
+      ? `로그인됨: @${state.auth.login} (쓰기 권한 확인됨)`
+      : `로그인됨: @${state.auth.login} (MRPWorkspace/megimod-release 쓰기 권한 없음)`;
+  } else {
+    els.commitOauthConnected.hidden = true;
+    els.commitOauthDisconnected.hidden = false;
+    if (state.auth.oauth_configured) {
+      els.commitOauthHint.textContent =
+        "GitHub OAuth로 로그인하면 토큰 입력 없이 바로 MRPWorkspace/megimod-release에 커밋할 수 있습니다.";
+      els.btnModalGhLogin.hidden = false;
+      els.commitPatDetails.open = false;
+    } else {
+      els.commitOauthHint.textContent =
+        "GitHub OAuth Secret(GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET)이 Cloudflare Pages에 아직 미설정 상태입니다. 설정 전에는 아래 PAT으로 커밋할 수 있습니다.";
+      els.btnModalGhLogin.hidden = true;
+      els.commitPatDetails.open = true;
+    }
+  }
   els.commitDialog.showModal();
-});
+}
+
+async function commitViaOAuth(message) {
+  const resp = await fetch("/api/commit-modlist", {
+    method: "PUT",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      modlist: state.modlist.map((m) => ({ name: m.name.trim(), code: m.code.trim() })),
+      message: message.trim() || "chore: update modlist.json",
+    }),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(data.error || `커밋 실패 (HTTP ${resp.status})`);
+  }
+  return data;
+}
+
+els.btnOpenCommit.addEventListener("click", openCommitModal);
 
 els.commitForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const token = els.commitToken.value.trim();
-  if (!token) {
-    els.commitError.textContent = "GitHub Token을 입력하세요.";
+  const pat = els.commitToken.value.trim();
+  const usePat = Boolean(pat) || !state.auth.authenticated;
+
+  if (usePat && !pat) {
+    els.commitError.textContent = "GitHub 로그인을 하거나 Token을 입력하세요.";
     els.commitError.hidden = false;
     return;
   }
-  if (els.commitRemember.checked) {
-    sessionStorage.setItem("megi_gh_token", token);
-  } else {
+  if (pat && els.commitRemember.checked) {
+    sessionStorage.setItem("megi_gh_token", pat);
+  } else if (pat) {
     sessionStorage.removeItem("megi_gh_token");
   }
 
@@ -1073,9 +1191,15 @@ els.commitForm.addEventListener("submit", async (e) => {
   els.btnConfirmCommit.disabled = true;
   els.btnConfirmCommit.textContent = "커밋 중...";
   try {
-    const res = await commitToGitHub(token, els.commitMessage.value);
+    let shortSha = "";
+    if (usePat) {
+      const res = await commitToGitHub(pat, els.commitMessage.value);
+      shortSha = res.commit?.sha?.slice(0, 7) || "";
+    } else {
+      const res = await commitViaOAuth(els.commitMessage.value);
+      shortSha = (res.sha || "").slice(0, 7);
+    }
     els.commitDialog.close();
-    const shortSha = res.commit?.sha?.slice(0, 7) || "";
     showToast(`MRPWorkspace/megimod-release 커밋 완료 (${shortSha})`);
     els.syncStatus.textContent = `${REPO_OWNER}/${REPO_NAME} 반영됨 (${shortSha})`;
   } catch (err) {
@@ -1088,5 +1212,6 @@ els.commitForm.addEventListener("submit", async (e) => {
 });
 
 // Boot
+loadAuthSession();
 loadRemoteRepoState();
 searchModrinth("");
