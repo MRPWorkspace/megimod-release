@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Megi Modpack — Modrinth 모드팩 편집기</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="./">Megi Modpack</a>
+        <span class="repo-meta" id="sync-status">MRPWorkspace/megimod-release 연결 중...</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btn-reload-remote">GitHub 동기화</button>
+        <button type="button" class="btn btn-ghost" id="btn-open-import">불러오기</button>
+        <button type="button" class="btn btn-ghost" id="btn-download-json">다운로드</button>
+        <button type="button" class="btn btn-ghost" id="btn-open-commit">GitHub 반영</button>
+        <button type="button" class="btn btn-primary" id="btn-copy-json">modlist.json 복사</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="pane pane-search" aria-labelledby="search-heading">
+      <div class="pane-header">
+        <h2 id="search-heading">Modrinth 모드 추가</h2>
+        <div class="filter-controls">
+          <label class="sr-only" for="filter-mc-version">Minecraft 버전</label>
+          <select id="filter-mc-version" class="select">
+            <option value="1.20.1" selected>MC 1.20.1</option>
+            <option value="1.21.1">MC 1.21.1</option>
+            <option value="1.20.4">MC 1.20.4</option>
+            <option value="1.19.2">MC 1.19.2</option>
+          </select>
+          <label class="sr-only" for="filter-loader">모드 로더</label>
+          <select id="filter-loader" class="select">
+            <option value="fabric" selected>Fabric</option>
+            <option value="neoforge">NeoForge</option>
+            <option value="forge">Forge</option>
+            <option value="quilt">Quilt</option>
+          </select>
+          <label class="sr-only" for="filter-sort">정렬</label>
+          <select id="filter-sort" class="select">
+            <option value="relevance" selected>관련도순</option>
+            <option value="downloads">다운로드순</option>
+            <option value="updated">최근 업데이트순</option>
+          </select>
+        </div>
+      </div>
+
+      <form class="search-bar" id="search-form">
+        <label class="sr-only" for="search-input">Modrinth 모드 검색</label>
+        <input
+          id="search-input"
+          type="search"
+          class="input"
+          placeholder="모드 이름, 슬러그 또는 Modrinth URL 검색 (예: sodium, iris)"
+          autocomplete="off"
+        >
+        <button type="submit" class="btn btn-secondary">검색</button>
+      </form>
+
+      <details class="quick-add-box">
+        <summary>버전 코드 또는 Modrinth URL로 바로 추가</summary>
+        <form class="quick-add-form" id="quick-add-form">
+          <input
+            id="quick-name"
+            type="text"
+            class="input"
+            placeholder="저장 파일 이름 (예: sodium)"
+            autocomplete="off"
+          >
+          <input
+            id="quick-code"
+            type="text"
+            class="input mono"
+            placeholder="버전 코드 또는 URL (예: OihdIimA)"
+            autocomplete="off"
+          >
+          <button type="submit" class="btn btn-secondary">추가</button>
+        </form>
+      </details>
+
+      <div id="dep-banner" class="dep-banner" hidden>
+        <div class="dep-banner-text" id="dep-banner-text"></div>
+        <div class="dep-banner-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-deps">필수 의존성 추가</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-deps">닫기</button>
+        </div>
+      </div>
+
+      <div class="scroll-list" id="search-results" aria-live="polite">
+        <p class="empty-state">검색어를 입력하거나 인기 Fabric 1.20.1 모드를 불러오는 중입니다...</p>
+      </div>
+    </section>
+
+    <section class="pane pane-pack" aria-labelledby="pack-heading">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <h2 id="pack-heading">배포 구성</h2>
+          <div class="segmented" role="tablist" aria-label="보기 전환">
+            <button type="button" role="tab" aria-selected="true" class="seg-item" data-tab="modrinth">
+              Modrinth <span class="count" id="count-modrinth">0</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="seg-item" data-tab="custom">
+              GitHub mods/ <span class="count" id="count-custom">0</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="seg-item" data-tab="json">
+              JSON
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-modrinth" role="tabpanel">
+        <div class="pack-toolbar">
+          <label class="sr-only" for="pack-filter">목록 필터</label>
+          <input
+            id="pack-filter"
+            type="search"
+            class="input"
+            placeholder="현재 모드 목록에서 필터..."
+            autocomplete="off"
+          >
+          <button type="button" class="btn btn-secondary" id="btn-check-updates">최신 버전 확인</button>
+        </div>
+
+        <div class="scroll-list" id="modpack-list">
+          <p class="empty-state">modlist.json을 불러오는 중입니다...</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-custom" role="tabpanel" hidden>
+        <div class="custom-intro">
+          <p>
+            <code>MRPWorkspace/megimod-release/mods/</code> 폴더에 올라간 모든 <code>.jar</code> 파일은
+            Modrinth 모드 설치 직후 클라이언트에 자동 설치됩니다. 해시 검증 없이 폴더 내용 그대로 동기화됩니다.
+          </p>
+          <div class="custom-actions">
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/MRPWorkspace/megimod-release/upload/main/mods"
+              target="_blank"
+              rel="noopener noreferrer"
+            >GitHub mods/에 JAR 업로드</a>
+            <a
+              class="btn btn-ghost"
+              href="https://github.com/MRPWorkspace/megimod-release/tree/main/mods"
+              target="_blank"
+              rel="noopener noreferrer"
+            >폴더 열기</a>
+          </div>
+        </div>
+
+        <div class="scroll-list" id="custom-mods-list">
+          <p class="empty-state">커스텀 모드 폴더를 불러오는 중입니다...</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-json" role="tabpanel" hidden>
+        <div class="pack-toolbar">
+          <span class="json-hint">해시 없이 <code>{"name", "code"}</code> 규격으로 출력됩니다.</span>
+          <a
+            class="btn btn-ghost"
+            href="https://github.com/MRPWorkspace/megimod-release/edit/main/modlist.json"
+            target="_blank"
+            rel="noopener noreferrer"
+          >GitHub 웹 편집기 열기</a>
+        </div>
+        <pre class="json-preview mono" id="json-preview"></pre>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="import-dialog" class="modal" closedby="any" aria-labelledby="import-title">
+    <form method="dialog" class="modal-surface" id="import-form">
+      <div class="modal-header">
+        <h2 id="import-title">modlist.json 불러오기</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="import-dialog">닫기</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          기존 <code>modlist.json</code>을 붙여넣거나 파일을 선택하세요. 이전 <code>hash</code> 필드는 자동으로 정리됩니다.
+        </p>
+        <input type="file" id="import-file" accept=".json,application/json" class="file-input">
+        <textarea
+          id="import-textarea"
+          class="textarea mono"
+          rows="12"
+          placeholder='[{"name": "fabric-api", "code": "UapVHwiP"}]'
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-dialog="import-dialog">취소</button>
+        <button type="submit" class="btn btn-primary" id="btn-confirm-import">적용</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="commit-dialog" class="modal" closedby="any" aria-labelledby="commit-title">
+    <form method="dialog" class="modal-surface" id="commit-form">
+      <div class="modal-header">
+        <h2 id="commit-title">MRPWorkspace/megimod-release에 바로 커밋</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-dialog="commit-dialog">닫기</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          GitHub Personal Access Token (<code>contents:write</code> 권한)을 입력하면
+          <code>main</code> 브랜치의 <code>modlist.json</code>을 바로 업데이트합니다.
+          토큰은 브라우저에서 GitHub API로만 직접 전송되며 서버에 저장되지 않습니다.
+        </p>
+        <label class="field-label" for="commit-token">GitHub Token</label>
+        <input id="commit-token" type="password" class="input mono" placeholder="ghp_... 또는 github_pat_..." autocomplete="off">
+        <label class="field-label" for="commit-message">커밋 메시지</label>
+        <input id="commit-message" type="text" class="input" value="chore: update modlist.json">
+        <label class="checkbox-row">
+          <input type="checkbox" id="commit-remember">
+          <span>이 탭 세션 동안 토큰 유지 (sessionStorage)</span>
+        </label>
+        <p class="modal-error" id="commit-error" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <a
+          class="btn btn-ghost"
+          href="https://github.com/MRPWorkspace/megimod-release/edit/main/modlist.json"
+          target="_blank"
+          rel="noopener noreferrer"
+        >웹 편집기로 대신 열기</a>
+        <button type="button" class="btn btn-ghost" data-close-dialog="commit-dialog">취소</button>
+        <button type="submit" class="btn btn-primary" id="btn-confirm-commit">커밋 &amp; 푸시</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" role="region" aria-label="알림" id="toast-region"></div>
+  <div class="sr-only" aria-live="polite" id="sr-live"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
