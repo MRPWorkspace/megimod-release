@@ -1,0 +1,55 @@
+name: Sync Custom Mods Index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mods/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Regenerate mods-index.json from mods/*.jar
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse
+
+          mods_dir = "mods"
+          os.makedirs(mods_dir, exist_ok=True)
+          jars = sorted(
+              n for n in os.listdir(mods_dir)
+              if n.lower().endswith(".jar") and os.path.isfile(os.path.join(mods_dir, n))
+          )
+          repo = os.environ["GITHUB_REPOSITORY"]
+          index = {
+              "schema_version": 2,
+              "mods": [
+                  {
+                      "filename": n,
+                      "size": os.path.getsize(os.path.join(mods_dir, n)),
+                      "url": f"https://raw.githubusercontent.com/{repo}/main/mods/{urllib.parse.quote(n)}"
+                  }
+                  for n in jars
+              ]
+          }
+          with open("mods-index.json", "w", encoding="utf-8") as f:
+              json.dump(index, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          PY
+
+      - name: Commit updated mods-index.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet mods-index.json; then
+            git add mods-index.json
+            git commit -m "chore: sync mods-index.json"
+            git push
+          fi

@@ -1,38 +1,20 @@
-# MegiMod Releases
+# MegiMod & Modpack Distribution
 
-Public release distribution repository for **MegiMod** (Fabric 1.20.1), consumed automatically by **MegiClient**.
+Public modpack and custom mod distribution repository for **MegiClient** (Fabric 1.20.1).
 
-## Launcher Endpoints
+## Repository Layout
 
-```text
-https://github.com/MRPWorkspace/megimod-release/releases/latest/download/manifest.json
-https://github.com/MRPWorkspace/megimod-release/releases/latest/download/LICENSE.md
-```
+| Path | Purpose | Launcher Endpoint |
+| :--- | :--- | :--- |
+| `modlist.json` | Modrinth mod list (`[{ "name", "code" }]`, no hash needed) | `https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/modlist.json` |
+| `mods/*.jar` | Custom mods (e.g. `MegiMod-1.1.0.jar`, drop any `.jar` here) | Auto-indexed into `mods-index.json` on push (with GitHub Contents API fallback) |
+| `mods-index.json` | Auto-generated index of `mods/*.jar` | `https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods-index.json` |
+| `LICENSE.md` | Open-source license list rendered in MegiClient | `https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/LICENSE.md` |
 
-### `manifest.json` Schema (v1)
+## Updating Mods
 
-```json
-{
-  "schema_version": 1,
-  "release_version": "1.1.0",
-  "minecraft_version": "1.20.1",
-  "loader": "fabric",
-  "min_loader_version": "0.14.23",
-  "license_url": "https://github.com/MRPWorkspace/megimod-release/releases/latest/download/LICENSE.md",
-  "mods": [
-    {
-      "id": "megimod",
-      "version": "1.1.0",
-      "filename": "MegiMod-1.1.0.jar",
-      "sha256": "<64-hex>",
-      "size": 6396235,
-      "url": "https://github.com/MRPWorkspace/megimod-release/releases/download/v1.1.0/MegiMod-1.1.0.jar",
-      "required": true,
-      "replaces_patterns": ["MegiMod-*.jar", "megimod-*.jar"]
-    }
-  ]
-}
-```
+1. **Modrinth mods**: Edit `modlist.json` (or use the Megi Modpack Builder web tool to pick Fabric 1.20.1 versions and copy/commit `modlist.json`).
+2. **Custom mods**: Upload, replace, or delete `.jar` files in `mods/` on GitHub. The `Sync Custom Mods Index` workflow automatically updates `mods-index.json`, and every MegiClient installs all `.jar` files in `mods/` on next launch.
 
 ## Server Protocol: `megi:player_tags` (S2C)
 
