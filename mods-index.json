@@ -5,6 +5,16 @@
       "filename": "MegiMod-1.1.0.jar",
       "size": 6396235,
       "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/MegiMod-1.1.0.jar"
+    },
+    {
+      "filename": "capsone-1.0.0.jar",
+      "size": 245283,
+      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/capsone-1.0.0.jar"
+    },
+    {
+      "filename": "fmradiomod-1.0.0.jar",
+      "size": 64207,
+      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/fmradiomod-1.0.0.jar"
     }
   ]
 }
