@@ -117,18 +117,18 @@
   },
   {
     "name": "waterframes",
-    "code": "arCNnrup"
+    "code": "OJftcMUe"
   },
   {
     "name": "watermedia",
-    "code": "Gx14WSSj"
-  },
-  {
-    "name": "watermedia-binaries",
-    "code": "1SMre5UN"
+    "code": "fB0LmHnR"
   },
   {
     "name": "watervision",
     "code": "BclZMXef"
+  },
+  {
+    "name": "watermedia-platform-extension",
+    "code": "rDtJujm2"
   }
 ]
