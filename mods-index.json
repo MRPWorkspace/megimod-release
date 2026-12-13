@@ -2,6 +2,21 @@
   "schema_version": 2,
   "mods": [
     {
+      "filename": "FMDisplayMod-1.0.0.jar",
+      "size": 154587,
+      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FMDisplayMod-1.0.0.jar"
+    },
+    {
+      "filename": "FMHandcuffMod-1.0.0.jar",
+      "size": 51616,
+      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FMHandcuffMod-1.0.0.jar"
+    },
+    {
+      "filename": "FMRadioMod-1.0.0.jar",
+      "size": 65273,
+      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FMRadioMod-1.0.0.jar"
+    },
+    {
       "filename": "MegiMod-1.1.0.jar",
       "size": 6396235,
       "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/MegiMod-1.1.0.jar"
