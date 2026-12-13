@@ -2,26 +2,6 @@
   "schema_version": 2,
   "mods": [
     {
-      "filename": "CapsOneMod-1.0.0.jar",
-      "size": 307295,
-      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/CapsOneMod-1.0.0.jar"
-    },
-    {
-      "filename": "FDisplayMod-1.0.0.jar",
-      "size": 132642,
-      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FDisplayMod-1.0.0.jar"
-    },
-    {
-      "filename": "FHandcuffMod-1.0.0.jar",
-      "size": 51033,
-      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FHandcuffMod-1.0.0.jar"
-    },
-    {
-      "filename": "FMRadioMod-1.0.0.jar",
-      "size": 65275,
-      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FMRadioMod-1.0.0.jar"
-    },
-    {
       "filename": "MegiMod-1.1.0.jar",
       "size": 6396235,
       "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/MegiMod-1.1.0.jar"
