@@ -7,7 +7,7 @@ Public modpack and custom mod distribution repository for **MegiClient** (Fabric
 | Path | Purpose | Launcher Endpoint |
 | :--- | :--- | :--- |
 | `modlist.json` | Modrinth mod list (`[{ "name", "code" }]`, no hash needed) | `https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/modlist.json` |
-| `mods/*.jar` | Custom mods (e.g. `MegiMod-1.1.0.jar`, drop any `.jar` here) | Auto-indexed into `mods-index.json` on push (with GitHub Contents API fallback) |
+| `mods/*.jar` | Custom mods (e.g. `MegiMod-1.2.0.jar`, drop any `.jar` here) | Auto-indexed into `mods-index.json` on push (with GitHub Contents API fallback) |
 | `mods-index.json` | Auto-generated index of `mods/*.jar` | `https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods-index.json` |
 | `LICENSE.md` | Open-source license list rendered in MegiClient | `https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/LICENSE.md` |
 
@@ -18,7 +18,7 @@ Public modpack and custom mod distribution repository for **MegiClient** (Fabric
 
 ## Server Protocol: `megi:player_tags` (S2C)
 
-MegiMod v1.1.0+ renders structured 2-line overhead tags (`[id] [occupation] ● 출근/○ 퇴근 [CH <radio>]` above the player's clean username) and an optional top-left HUD duty indicator.
+MegiMod 1.2.0 shows `[id] [occupation] username` on one line. Off-duty or unknown players show a gold `[시민]`. The HUD shows ID, bank balance and available cash. The native ATM requires the matching server-side MegiMod and MegiBackend. Keep FMRadioMod 1.0.0.
 
 - **Backward compatibility**: If no `megi:player_tags` entry exists for a player, MegiMod parses legacy `styled-nicknames` display names (`§a[ <id> ] §<color>[ <occupation> ] §r<name>` plus optional `[출근]`/`[퇴근]`/`[CH <ch>]`).
 - **Channel**: `megi:player_tags` (S2C UTF-8 string via `PacketByteBuf.writeString`, max 262,144 chars).
@@ -35,24 +35,20 @@ MegiMod v1.1.0+ renders structured 2-line overhead tags (`[id] [occupation] ● 
         "uniqueId": 12,
         "occupation": "경찰",
         "color": "9",
-        "duty": "on",
-        "radioChannel": "1"
+        "duty": "on"
       }
     ]
   }
   ```
-- **Upsert** (join or 출근/퇴근/radio change):
+- **Upsert** (tracking starts or duty changes):
   ```json
   {
     "action": "upsert",
-    "player": {
-      "uuid": "11111111-1111-1111-1111-111111111111",
-      "uniqueId": 12,
-      "occupation": "경찰",
-      "color": "#5555FF",
-      "duty": "off",
-      "radioChannel": null
-    }
+    "uuid": "11111111-1111-1111-1111-111111111111",
+    "uniqueId": 12,
+    "occupation": "시민",
+    "color": "6",
+    "duty": "off"
   }
   ```
 - **Remove** (disconnect):
