@@ -2,8 +2,13 @@
   "schema_version": 2,
   "mods": [
     {
+      "filename": "FMCapsOneMod-1.0.0.jar",
+      "size": 291612,
+      "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FMCapsOneMod-1.0.0.jar"
+    },
+    {
       "filename": "FMDisplayMod-1.0.0.jar",
-      "size": 154587,
+      "size": 128057,
       "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FMDisplayMod-1.0.0.jar"
     },
     {
@@ -13,7 +18,7 @@
     },
     {
       "filename": "FMRadioMod-1.0.0.jar",
-      "size": 65273,
+      "size": 52957,
       "url": "https://raw.githubusercontent.com/MRPWorkspace/megimod-release/main/mods/FMRadioMod-1.0.0.jar"
     },
     {
